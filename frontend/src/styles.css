@@ -1,0 +1,136 @@
+/* ===== Thème ReparTex ===== */
+:root {
+  --fond: #f6f4ef;
+  --surface: #ffffff;
+  --bordure: #e6e1d8;
+  --texte: #2b2a28;
+  --texte-doux: #77736b;
+  --principal: #2f6f5e;
+  --principal-fonce: #24574a;
+  --danger: #b3412e;
+  --rayon: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  line-height: 1.5;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--texte);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--principal);
+  outline-offset: -1px;
+}
+
+/* ===== Boutons ===== */
+.btn {
+  display: inline-block;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  border: 1px solid var(--bordure);
+  background: var(--surface);
+  color: var(--texte);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:hover {
+  border-color: var(--principal);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-principal {
+  background: var(--principal);
+  border-color: var(--principal);
+  color: #fff;
+}
+
+.btn-principal:hover {
+  background: var(--principal-fonce);
+}
+
+.btn-secondaire {
+  background: var(--fond);
+}
+
+.btn-danger {
+  color: var(--danger);
+}
+
+.btn-danger:hover {
+  border-color: var(--danger);
+}
+
+.btn-petit {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+/* ===== Alertes ===== */
+.alerte {
+  background: #fbeae6;
+  border: 1px solid #efc2b8;
+  color: var(--danger);
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+/* ===== Badges de statut ===== */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pastille {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+}
+
+.badge.DEPOSEE { background: #eef1f6; color: #4a5a78; }
+.badge.ACCEPTEE { background: #fdf3dc; color: #8a6412; }
+.badge.EN_COURS { background: #e4effa; color: #22578c; }
+.badge.TERMINEE { background: #e3f2ec; color: #2f6f5e; }
+.badge.ANNULEE { background: #f3eceb; color: #8d5a52; }
+
+.pastille.DEPOSEE { background: #4a5a78; }
+.pastille.ACCEPTEE { background: #d39b22; }
+.pastille.EN_COURS { background: #22578c; }
+.pastille.TERMINEE { background: #2f6f5e; }
+.pastille.ANNULEE { background: #8d5a52; }
