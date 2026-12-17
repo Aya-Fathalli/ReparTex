@@ -1,6 +1,27 @@
 <header class="barre">
   <a routerLink="/" class="logo">🧵 Repar<span>Tex</span></a>
-  <span class="slogan">Réparer plutôt que jeter</span>
+
+  @if (auth.utilisateur(); as u) {
+    <nav>
+      <a routerLink="/demandes" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }">
+        {{ u.role === 'CLIENT' ? 'Mes demandes' : 'Demandes' }}
+      </a>
+      @if (u.role !== 'ATELIER') {
+        <a routerLink="/demandes/nouvelle" routerLinkActive="actif">Nouvelle demande</a>
+      }
+      @if (u.role === 'ADMIN') {
+        <a routerLink="/utilisateurs" routerLinkActive="actif">Utilisateurs</a>
+      }
+    </nav>
+
+    <div class="profil">
+      <span class="nom">{{ u.nom }}</span>
+      <span class="role-badge" [class]="'role-badge ' + u.role">{{ roles[u.role] }}</span>
+      <button class="btn btn-petit" (click)="auth.deconnecter()">Déconnexion</button>
+    </div>
+  } @else {
+    <span class="slogan">Réparer plutôt que jeter</span>
+  }
 </header>
 
 <main class="contenu">

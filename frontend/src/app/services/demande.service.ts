@@ -3,9 +3,16 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { DemandeReparation, DemandeReparationRequest, Statut } from '../models/demande.model';
+import {
+  DemandeReparation,
+  DemandeReparationRequest,
+  Estimation,
+  Statut,
+  TypeDegat,
+  TypeVetement,
+} from '../models/demande.model';
 
-/** Appels à l'API REST /api/demandes. */
+/** Appels à l'API REST /api/demandes (le jeton est ajouté par l'intercepteur). */
 @Injectable({ providedIn: 'root' })
 export class DemandeService {
   private readonly http = inject(HttpClient);
@@ -34,5 +41,14 @@ export class DemandeService {
 
   changerStatut(id: number, statut: Statut): Observable<DemandeReparation> {
     return this.http.patch<DemandeReparation>(`${this.url}/${id}/statut`, { statut });
+  }
+
+  /** Estimation en direct, sans enregistrer (null si le service IA est indisponible). */
+  estimer(typeVetement: TypeVetement, typeDegat: TypeDegat, description: string): Observable<Estimation | null> {
+    return this.http.post<Estimation | null>(`${environment.apiUrl}/estimation`, {
+      typeVetement,
+      typeDegat,
+      description,
+    });
   }
 }

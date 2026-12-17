@@ -9,7 +9,13 @@ import java.util.List;
 /** Accès à la table demande_reparation (méthodes CRUD fournies par Spring Data). */
 public interface DemandeReparationRepository extends JpaRepository<DemandeReparation, Long> {
 
+    // Toutes les demandes (atelier, admin)
+    List<DemandeReparation> findAllByOrderByDateDepotDesc();
+
     List<DemandeReparation> findByStatutOrderByDateDepotDesc(Statut statut);
 
-    List<DemandeReparation> findAllByOrderByDateDepotDesc();
+    // Demandes d'un client (profil CLIENT)
+    List<DemandeReparation> findByClient_IdOrderByDateDepotDesc(Long clientId);
+
+    List<DemandeReparation> findByClient_IdAndStatutOrderByDateDepotDesc(Long clientId, Statut statut);
 }

@@ -1,0 +1,72 @@
+<section class="entete">
+  <h1>Utilisateurs</h1>
+  <p class="sous-titre">Créez les comptes de l'atelier et gérez les accès.</p>
+</section>
+
+<section class="stats">
+  @for (r of listeRoles; track r) {
+    <div class="stat">
+      <span class="stat-valeur">{{ nombre(r) }}</span>
+      <span class="stat-label"><span class="role-badge" [class]="'role-badge ' + r">{{ roles[r] }}</span></span>
+    </div>
+  }
+</section>
+
+@if (erreur()) {
+  <div class="alerte">{{ erreur() }}</div>
+}
+@if (succes()) {
+  <div class="succes">{{ succes() }}</div>
+}
+
+<div class="grille">
+  <div class="carte">
+    <h2>Nouveau compte</h2>
+    <form [formGroup]="form" (ngSubmit)="creer()" novalidate>
+      <label>Nom <input formControlName="nom" placeholder="Ex. Atelier ReparTex" /></label>
+      <label>Email <input formControlName="email" type="email" placeholder="atelier@repartex.tn" /></label>
+      <label>Mot de passe <input formControlName="motDePasse" type="password" placeholder="6 caractères minimum" /></label>
+      <label>
+        Profil
+        <select formControlName="role">
+          @for (r of listeRoles; track r) {
+            <option [value]="r">{{ roles[r] }}</option>
+          }
+        </select>
+      </label>
+      @if (form.invalid && form.touched) {
+        <span class="erreur-champ">Tous les champs sont obligatoires (email valide, mot de passe de 6 caractères min.).</span>
+      }
+      <button type="submit" class="btn btn-principal" [disabled]="envoi()">Créer le compte</button>
+    </form>
+  </div>
+
+  <div class="tableau-conteneur">
+    <table>
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>Profil</th>
+          <th class="actions"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of utilisateurs(); track u.id) {
+          <tr>
+            <td><strong>{{ u.nom }}</strong></td>
+            <td>{{ u.email }}</td>
+            <td><span class="role-badge" [class]="'role-badge ' + u.role">{{ roles[u.role] }}</span></td>
+            <td class="actions">
+              @if (u.id !== auth.utilisateur()?.id) {
+                <button class="btn btn-petit btn-danger" (click)="supprimer(u)">Supprimer</button>
+              } @else {
+                <span class="muet">Vous</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

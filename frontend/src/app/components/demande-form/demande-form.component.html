@@ -1,87 +1,107 @@
-<a routerLink="/" class="retour">← Retour à la liste</a>
+<a routerLink="/demandes" class="retour">← Retour à la liste</a>
 
-<div class="carte">
-  <h1>{{ modeEdition ? 'Modifier la demande' : 'Nouvelle demande de réparation' }}</h1>
-  <p class="sous-titre">
-    Le prix, le délai et la difficulté sont estimés automatiquement à l'enregistrement.
-  </p>
+<div class="mise-en-page">
+  <div class="carte">
+    <h1>{{ modeEdition ? 'Modifier la demande' : 'Nouvelle demande de réparation' }}</h1>
+    <p class="sous-titre">
+      @if (estAdmin) {
+        Saisie pour un client (par exemple au comptoir).
+      } @else {
+        Demande au nom de <strong>{{ auth.utilisateur()?.nom }}</strong> ({{ auth.utilisateur()?.email }}).
+      }
+    </p>
 
-  @if (erreur()) {
-    <div class="alerte">{{ erreur() }}</div>
-  }
+    @if (erreur()) {
+      <div class="alerte">{{ erreur() }}</div>
+    }
 
-  <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
-    <div class="ligne">
-      <label>
-        Nom du client *
-        <input formControlName="nomClient" placeholder="Ex. Sarra Ben Ali" />
-        @if (invalide('nomClient')) {
-          <span class="erreur-champ">Le nom est obligatoire.</span>
-        }
-      </label>
+    <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+      @if (estAdmin) {
+        <div class="ligne">
+          <label>
+            Nom du client *
+            <input formControlName="nomClient" placeholder="Ex. Sarra Ben Ali" />
+            @if (invalide('nomClient')) {
+              <span class="erreur-champ">Le nom est obligatoire.</span>
+            }
+          </label>
+          <label>
+            Email du client *
+            <input formControlName="emailClient" type="email" placeholder="client@example.com" />
+            @if (invalide('emailClient')) {
+              <span class="erreur-champ">Email valide obligatoire.</span>
+            }
+          </label>
+        </div>
+      }
 
-      <label>
-        Email *
-        <input formControlName="emailClient" type="email" placeholder="client@example.com" />
-        @if (invalide('emailClient')) {
-          <span class="erreur-champ">Email valide obligatoire.</span>
-        }
-      </label>
-    </div>
-
-    <div class="ligne">
-      <label>
-        Type de vêtement *
-        <select formControlName="typeVetement">
-          <option value="" disabled>Choisir…</option>
-          @for (v of listeVetements; track v[0]) {
-            <option [value]="v[0]">{{ v[1] }}</option>
+      <div class="ligne">
+        <label>
+          Type de vêtement *
+          <select formControlName="typeVetement">
+            <option value="" disabled>Choisir…</option>
+            @for (v of listeVetements; track v[0]) {
+              <option [value]="v[0]">{{ v[1] }}</option>
+            }
+          </select>
+          @if (invalide('typeVetement')) {
+            <span class="erreur-champ">Choisissez un vêtement.</span>
           }
-        </select>
-        @if (invalide('typeVetement')) {
-          <span class="erreur-champ">Choisissez un vêtement.</span>
-        }
-      </label>
+        </label>
+
+        <label>
+          Type de dégât *
+          <select formControlName="typeDegat">
+            <option value="" disabled>Choisir…</option>
+            @for (d of listeDegats; track d[0]) {
+              <option [value]="d[0]">{{ d[1] }}</option>
+            }
+          </select>
+          @if (invalide('typeDegat')) {
+            <span class="erreur-champ">Choisissez un dégât.</span>
+          }
+        </label>
+      </div>
 
       <label>
-        Type de dégât *
-        <select formControlName="typeDegat">
-          <option value="" disabled>Choisir…</option>
-          @for (d of listeDegats; track d[0]) {
-            <option [value]="d[0]">{{ d[1] }}</option>
-          }
-        </select>
-        @if (invalide('typeDegat')) {
-          <span class="erreur-champ">Choisissez un dégât.</span>
-        }
+        Description
+        <textarea
+          formControlName="description"
+          rows="3"
+          placeholder="Ex. jean épais, fermeture cassée, urgent"
+        ></textarea>
+        <span class="aide">Les mots « cuir », « soie », « laine », « doublure », « urgent »… ajustent l'estimation.</span>
       </label>
-    </div>
 
-    <label>
-      Description
-      <textarea
-        formControlName="description"
-        rows="3"
-        placeholder="Ex. jean épais, fermeture cassée, urgent"
-      ></textarea>
-      <span class="aide">Les mots « cuir », « soie », « laine », « doublure », « urgent »… ajustent l'estimation.</span>
-    </label>
+      <div class="boutons">
+        <a routerLink="/demandes" class="btn btn-secondaire">Annuler</a>
+        <button type="submit" class="btn btn-principal" [disabled]="envoi()">
+          {{ envoi() ? 'Enregistrement…' : modeEdition ? 'Enregistrer les modifications' : 'Déposer la demande' }}
+        </button>
+      </div>
+    </form>
+  </div>
 
-    <label>
-      Atelier
-      <select formControlName="atelierId">
-        <option [ngValue]="null">Non attribuée</option>
-        @for (a of ateliers(); track a.id) {
-          <option [ngValue]="a.id">{{ a.nom }} — {{ a.ville }}</option>
+  <!-- Estimation en direct (service IA) -->
+  <aside class="carte estimation" [class.en-calcul]="calcul()">
+    <h2>Estimation</h2>
+    @if (estimation(); as e) {
+      <div class="prix">{{ e.prixEstime | number: '1.1-2' }} <span>DT</span></div>
+      <div class="details">
+        <div><span>Délai</span><strong>{{ e.delaiEstimeJours }} jour(s)</strong></div>
+        <div>
+          <span>Difficulté</span>
+          <strong class="points">{{ '●'.repeat(e.scoreDifficulte) }}{{ '○'.repeat(5 - e.scoreDifficulte) }}</strong>
+        </div>
+      </div>
+      <h3>Détail du calcul</h3>
+      <ul>
+        @for (x of e.explications; track $index) {
+          <li>{{ x }}</li>
         }
-      </select>
-    </label>
-
-    <div class="boutons">
-      <a routerLink="/" class="btn btn-secondaire">Annuler</a>
-      <button type="submit" class="btn btn-principal" [disabled]="envoi()">
-        {{ envoi() ? 'Enregistrement…' : modeEdition ? 'Enregistrer les modifications' : 'Créer la demande' }}
-      </button>
-    </div>
-  </form>
+      </ul>
+    } @else {
+      <p class="aide">Choisissez un vêtement et un dégât pour obtenir une estimation instantanée.</p>
+    }
+  </aside>
 </div>

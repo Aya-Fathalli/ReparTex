@@ -9,12 +9,25 @@
   color: var(--principal);
 }
 
+.mise-en-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1.25rem;
+  align-items: start;
+  max-width: 1040px;
+}
+
+@media (max-width: 860px) {
+  .mise-en-page {
+    grid-template-columns: 1fr;
+  }
+}
+
 .carte {
   background: var(--surface);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
   padding: 2rem;
-  max-width: 720px;
 }
 
 .sous-titre {
@@ -62,7 +75,7 @@ textarea {
 
 .aide {
   color: var(--texte-doux);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 400;
 }
 
@@ -71,4 +84,79 @@ textarea {
   justify-content: flex-end;
   gap: 0.75rem;
   margin-top: 0.5rem;
+}
+
+/* ----- Estimation en direct ----- */
+.estimation {
+  position: sticky;
+  top: 1rem;
+  padding: 1.5rem;
+  border-top: 4px solid var(--principal);
+  transition: opacity 0.2s;
+}
+
+.estimation.en-calcul {
+  opacity: 0.55;
+}
+
+.estimation h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texte-doux);
+}
+
+.prix {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: var(--principal);
+  line-height: 1.1;
+}
+
+.prix span {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.details div {
+  display: flex;
+  flex-direction: column;
+  background: var(--fond);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+}
+
+.details span {
+  font-size: 0.75rem;
+  color: var(--texte-doux);
+}
+
+.points {
+  color: var(--principal);
+  letter-spacing: 1px;
+}
+
+.estimation h3 {
+  font-size: 0.8rem;
+  margin: 0 0 0.4rem;
+  color: var(--texte-doux);
+}
+
+.estimation ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+  color: var(--texte);
+}
+
+.estimation li {
+  margin-bottom: 0.2rem;
 }

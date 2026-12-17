@@ -134,3 +134,24 @@ textarea:focus {
 .pastille.EN_COURS { background: #22578c; }
 .pastille.TERMINEE { background: #2f6f5e; }
 .pastille.ANNULEE { background: #8d5a52; }
+
+/* ===== Badges de profil ===== */
+.role-badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.role-badge.CLIENT { background: #eef1f6; color: #4a5a78; }
+.role-badge.ATELIER { background: #fdf3dc; color: #8a6412; }
+.role-badge.ADMIN { background: #f3e6f3; color: #7a3f7a; }
+
+/* Bouton "faire avancer le statut" (atelier) */
+.btn-avancer {
+  background: #e3f2ec;
+  border-color: #b8dccb;
+  color: var(--principal);
+}

@@ -1,5 +1,3 @@
-import { Atelier } from './atelier.model';
-
 // Valeurs identiques aux enums Java et aux contraintes CHECK de la base
 export type TypeVetement = 'TSHIRT' | 'PANTALON' | 'JEAN' | 'ROBE' | 'VESTE' | 'MANTEAU' | 'AUTRE';
 export type TypeDegat = 'BOUTON' | 'OURLET' | 'COUTURE' | 'FERMETURE_ECLAIR' | 'TROU' | 'AJUSTEMENT';
@@ -18,17 +16,27 @@ export interface DemandeReparation {
   delaiEstimeJours?: number | null;
   scoreDifficulte?: number | null;
   dateDepot: string;
-  atelier?: Atelier | null;
+  clientId?: number | null;
 }
 
-/** Données envoyées à l'API pour créer ou modifier une demande. */
+/**
+ * Données envoyées à l'API pour créer ou modifier une demande.
+ * Le nom et l'email ne sont utilisés que par l'admin (pour un client, l'API prend son compte).
+ */
 export interface DemandeReparationRequest {
-  nomClient: string;
-  emailClient: string;
+  nomClient?: string;
+  emailClient?: string;
   typeVetement: TypeVetement;
   typeDegat: TypeDegat;
   description?: string;
-  atelierId?: number | null;
+}
+
+/** Réponse de l'estimation en direct (POST /api/estimation). */
+export interface Estimation {
+  prixEstime: number;
+  delaiEstimeJours: number;
+  scoreDifficulte: number;
+  explications: string[];
 }
 
 // Libellés affichés à l'écran

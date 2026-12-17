@@ -132,3 +132,17 @@ td small {
   text-align: center;
   padding: 2rem;
 }
+
+.stat-accent {
+  border-top: 3px solid var(--principal);
+}
+
+.stat-valeur small {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--texte-doux);
+}
+
+.vide p {
+  margin: 0 0 1rem;
+}

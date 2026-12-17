@@ -1,6 +1,6 @@
 # 🗄️ Modèle de données — ReparTex
 
-> Projet Fédérateur IRM 2A – Semestre 1 · Séance 2
+> Projet Fédérateur IRM 2A – Semestre 1
 
 ---
 
@@ -8,14 +8,15 @@
 
 ```mermaid
 erDiagram
-    ATELIER ||--o{ DEMANDE_REPARATION : "prend en charge"
+    UTILISATEUR ||--o{ DEMANDE_REPARATION : "dépose"
 
-    ATELIER {
+    UTILISATEUR {
         BIGSERIAL id PK
         VARCHAR nom
-        VARCHAR ville
-        VARCHAR telephone
         VARCHAR email UK
+        VARCHAR mot_de_passe "haché BCrypt"
+        VARCHAR role "CLIENT, ATELIER, ADMIN"
+        TIMESTAMP date_creation
     }
 
     DEMANDE_REPARATION {
@@ -30,20 +31,33 @@ erDiagram
         INTEGER delai_estime_jours
         INTEGER score_difficulte
         TIMESTAMP date_depot
-        BIGINT atelier_id FK
+        BIGINT client_id FK
     }
 ```
 
-**Relation :** un atelier peut prendre en charge **0 à N** demandes. Une demande est liée à **0 ou 1** atelier : elle peut ne pas encore être attribuée.
+**Relation :** un client dépose **0 à N** demandes. Une demande appartient à **0 ou 1** client : elle n'a pas de client quand l'admin la saisit pour une personne sans compte, au comptoir.
+
+ReparTex fonctionne avec **un seul atelier**. Les comptes de profil `ATELIER` sont les employés de cet atelier : ils voient et traitent toutes les demandes.
 
 ---
 
-## 2. Table `demande_reparation` (entité principale)
+## 2. Table `utilisateur`
 
 | Colonne | Type | Contraintes | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | BIGSERIAL | PK | Identifiant auto-incrémenté |
-| `nom_client` | VARCHAR(100) | NOT NULL | Nom du client |
+| `nom` | VARCHAR(100) | NOT NULL | Nom affiché |
+| `email` | VARCHAR(150) | NOT NULL, UNIQUE | Identifiant de connexion |
+| `mot_de_passe` | VARCHAR(100) | NOT NULL | **Haché avec BCrypt**, jamais stocké en clair |
+| `role` | VARCHAR(20) | NOT NULL, défaut `CLIENT`, CHECK | `CLIENT`, `ATELIER`, `ADMIN` |
+| `date_creation` | TIMESTAMP | NOT NULL, défaut maintenant | Date d'inscription |
+
+## 3. Table `demande_reparation` (entité principale)
+
+| Colonne | Type | Contraintes | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | BIGSERIAL | PK | Identifiant auto-incrémenté |
+| `nom_client` | VARCHAR(100) | NOT NULL | Nom du client (copié depuis son compte) |
 | `email_client` | VARCHAR(150) | NOT NULL | Email du client |
 | `type_vetement` | VARCHAR(30) | NOT NULL, CHECK | `TSHIRT`, `PANTALON`, `JEAN`, `ROBE`, `VESTE`, `MANTEAU`, `AUTRE` |
 | `type_degat` | VARCHAR(30) | NOT NULL, CHECK | `BOUTON`, `OURLET`, `COUTURE`, `FERMETURE_ECLAIR`, `TROU`, `AJUSTEMENT` |
@@ -53,26 +67,18 @@ erDiagram
 | `delai_estime_jours` | INTEGER | ≥ 0 | Délai calculé par le service IA |
 | `score_difficulte` | INTEGER | entre 1 et 5 | Difficulté calculée par le service IA |
 | `date_depot` | TIMESTAMP | NOT NULL, défaut maintenant | Date de création |
-| `atelier_id` | BIGINT | FK → `atelier(id)`, ON DELETE SET NULL | Atelier attribué (optionnel) |
-
-## 3. Table `atelier`
-
-| Colonne | Type | Contraintes | Description |
-| :--- | :--- | :--- | :--- |
-| `id` | BIGSERIAL | PK | Identifiant auto-incrémenté |
-| `nom` | VARCHAR(100) | NOT NULL | Nom de l'atelier |
-| `ville` | VARCHAR(100) | NOT NULL | Ville |
-| `telephone` | VARCHAR(20) | — | Téléphone |
-| `email` | VARCHAR(150) | UNIQUE | Email de contact |
+| `client_id` | BIGINT | FK → `utilisateur(id)`, ON DELETE CASCADE | Client propriétaire (optionnel) |
 
 ---
 
 ## 4. Choix de conception
 
-- **Statuts et types en `VARCHAR` + `CHECK`** plutôt qu'un type `ENUM` PostgreSQL : c'est plus simple à faire correspondre avec `@Enumerated(EnumType.STRING)` dans Spring Boot, et plus facile à faire évoluer.
-- **`ON DELETE SET NULL`** sur `atelier_id` : si un atelier est supprimé, ses demandes sont conservées et redeviennent « non attribuées ».
-- **Champs d'estimation nullables** : ils sont remplis par le service Python (séance 3) et peuvent donc être vides à la création.
-- **Index** sur `statut` et `atelier_id`, les deux colonnes les plus utilisées pour filtrer.
+- **Mots de passe hachés (BCrypt)** : même en cas de fuite de la base, les mots de passe ne sont pas lisibles.
+- **Rôle stocké dans l'utilisateur** et recopié dans le **jeton JWT** : le backend connaît les droits sans relire la base à chaque requête.
+- **`nom_client` / `email_client` conservés dans la demande** : on garde une trace même pour un client sans compte (saisie au comptoir par l'admin).
+- **`ON DELETE CASCADE`** sur `client_id` : supprimer un compte client supprime aussi ses demandes.
+- **Statuts et types en `VARCHAR` + `CHECK`** : correspondance simple avec `@Enumerated(EnumType.STRING)` dans Spring Boot.
+- **Index** sur `statut` et `client_id`, les deux colonnes les plus utilisées pour filtrer.
 
 ---
 
@@ -80,18 +86,24 @@ erDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> DEPOSEE
-    DEPOSEE --> ACCEPTEE
-    DEPOSEE --> ANNULEE
-    ACCEPTEE --> EN_COURS
-    ACCEPTEE --> ANNULEE
-    EN_COURS --> TERMINEE
+    [*] --> DEPOSEE : le client dépose
+    DEPOSEE --> ACCEPTEE : l'atelier accepte
+    DEPOSEE --> ANNULEE : client / atelier
+    ACCEPTEE --> EN_COURS : l'atelier commence
+    ACCEPTEE --> ANNULEE : client / atelier
+    EN_COURS --> TERMINEE : l'atelier termine
     TERMINEE --> [*]
     ANNULEE --> [*]
 ```
 
 ---
 
-## 6. Données de test
+## 6. Données de démonstration
 
-Le script `database/init.sql` insère **3 ateliers** et **6 demandes**, avec tous les statuts représentés. Cela permet de tester l'API et l'interface dès les premières séances.
+Le script `database/init.sql` crée **6 comptes** (1 admin, 1 atelier, 4 clients) et **6 demandes**, avec tous les statuts représentés.
+
+| Profil | Email | Mot de passe |
+| :--- | :--- | :--- |
+| Admin | `admin@repartex.tn` | `admin1234` |
+| Atelier | `atelier@repartex.tn` | `atelier1234` |
+| Client | `sarra@example.com` (et youssef, meriem, nour) | `client1234` |

@@ -20,11 +20,26 @@ Beaucoup de vêtements finissent à la poubelle pour un simple bouton manquant, 
 
 ### Fonctionnalités principales
 
+- 🔐 **Connexion sécurisée** (JWT) et **inscription** des clients
+- 👥 **3 profils** avec des droits différents : client, atelier, administrateur
 - ✅ **Gestion des demandes de réparation** : créer, consulter, modifier, supprimer (CRUD)
-- 🔄 **Suivi du statut** : `DÉPOSÉE → ACCEPTÉE → EN COURS → TERMINÉE`
-- 🤖 **Estimation automatique** du prix, du délai et de la difficulté (service Python)
-- 🏪 **Gestion des ateliers** et attribution des demandes
-- 📊 **Tableau de bord** de l'activité *(bonus)*
+- 🔄 **Suivi du statut** : `DÉPOSÉE → ACCEPTÉE → EN COURS → TERMINÉE` (ou `ANNULÉE`)
+- 🤖 **Estimation automatique** du prix, du délai et de la difficulté (service Python), **en direct** pendant la saisie
+- 🛠️ **Gestion des comptes** par l'administrateur
+
+### Profils et droits
+
+| Action | Client | Atelier | Admin |
+| :--- | :---: | :---: | :---: |
+| S'inscrire / se connecter | ✅ | ✅ (compte créé par l'admin) | ✅ |
+| Voir les demandes | Les siennes | Toutes | Toutes |
+| Créer une demande | ✅ | — | ✅ (pour un client au comptoir) |
+| Modifier / supprimer une demande | Tant qu'elle est *déposée* | — | ✅ |
+| Accepter → commencer → terminer | — | ✅ | ✅ |
+| Annuler une demande | Avant qu'elle soit *en cours* | ✅ | ✅ |
+| Gérer les utilisateurs | — | — | ✅ |
+
+> ReparTex fonctionne avec **un seul atelier** : toutes les demandes lui sont destinées.
 
 ---
 
@@ -130,26 +145,43 @@ Le premier lancement prend quelques minutes (téléchargement et compilation). L
 | Documentation API (Swagger) | http://localhost:8080/swagger-ui.html |
 | Service d'estimation | http://localhost:8000/docs |
 
+**5. Se connecter avec un compte de démonstration**
+
+| Profil | Email | Mot de passe |
+| :--- | :--- | :--- |
+| Client | `sarra@example.com` | `client1234` |
+| Atelier | `atelier@repartex.tn` | `atelier1234` |
+| Admin | `admin@repartex.tn` | `admin1234` |
+
+> Comptes fictifs créés par `database/init.sql` (mots de passe stockés hachés avec BCrypt). Les boutons « Comptes de démonstration » de la page de connexion remplissent ces identifiants.
+
 **Arrêter l'application :**
 
 ```bash
-docker compose down
+docker compose down        # garde les données
+docker compose down -v     # efface aussi la base (elle sera recréée par init.sql)
 ```
 
 ---
 
 ## 🔌 API REST (aperçu)
 
-| Méthode | Endpoint | Description |
-| :---: | :--- | :--- |
-| `GET` | `/api/demandes` | Lister toutes les demandes |
-| `GET` | `/api/demandes/{id}` | Consulter une demande |
-| `POST` | `/api/demandes` | Créer une demande |
-| `PUT` | `/api/demandes/{id}` | Modifier une demande |
-| `DELETE` | `/api/demandes/{id}` | Supprimer une demande |
-| `PATCH` | `/api/demandes/{id}/statut` | Changer le statut |
-| `GET` | `/api/ateliers` | Lister les ateliers |
-| `POST` | `/estimer` *(service IA)* | Estimer le prix et le délai d'une réparation |
+Toutes les routes sauf la connexion et l'inscription demandent l'en-tête `Authorization: Bearer <jeton>`. Dans Swagger, cliquez sur **Authorize** et collez le jeton renvoyé par `/api/auth/login`.
+
+| Méthode | Endpoint | Description | Profils |
+| :---: | :--- | :--- | :--- |
+| `POST` | `/api/auth/login` | Se connecter (renvoie un jeton JWT) | Public |
+| `POST` | `/api/auth/inscription` | Créer un compte client | Public |
+| `GET` | `/api/auth/moi` | Utilisateur connecté | Tous |
+| `GET` | `/api/demandes` | Lister les demandes visibles | Tous |
+| `GET` | `/api/demandes/{id}` | Consulter une demande | Tous |
+| `POST` | `/api/demandes` | Créer une demande | Client, admin |
+| `PUT` | `/api/demandes/{id}` | Modifier une demande | Client, admin |
+| `DELETE` | `/api/demandes/{id}` | Supprimer une demande | Client, admin |
+| `PATCH` | `/api/demandes/{id}/statut` | Changer le statut | Tous (client : annuler seulement) |
+| `POST` | `/api/estimation` | Estimation en direct, sans enregistrer | Tous |
+| `GET` `POST` `DELETE` | `/api/utilisateurs` | Gérer les comptes | Admin |
+| `POST` | `/estimer` *(service IA, port 8000)* | Estimer le prix et le délai d'une réparation | Interne |
 
 Exemple d'estimation :
 
@@ -167,11 +199,13 @@ Exemple d'estimation :
 
 | Composant | Outil | Tests |
 | :--- | :--- | :---: |
-| Backend — services métier | JUnit 5 + Mockito | 10 |
+| Backend — demandes et droits par profil | JUnit 5 + Mockito | 15 |
+| Backend — connexion, inscription, comptes | JUnit 5 + Mockito | 9 |
+| Backend — jetons JWT | JUnit 5 | 2 |
 | Backend — cycle de vie des statuts | JUnit 5 (paramétrés) | 12 |
-| Backend — contrôleur REST | Spring MockMvc | 9 |
+| Backend — contrôleurs REST et sécurité (401/403) | Spring MockMvc + Spring Security Test | 16 |
 | Service d'estimation | pytest + TestClient | 14 |
-| **Total** | | **45** |
+| **Total** | | **68** |
 
 ```bash
 # Backend (Spring Boot)

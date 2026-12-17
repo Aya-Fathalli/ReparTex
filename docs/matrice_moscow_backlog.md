@@ -31,8 +31,8 @@
 | ID | User story | Critères d'acceptation | Estim. | Séance | Responsable |
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | S1 | En tant que **client**, je veux **obtenir un prix et un délai estimés** pour savoir à quoi m'attendre. | Le service Python renvoie le prix, le délai et la difficulté ; les valeurs s'affichent dans la demande | 3 | S3 | |
-| S2 | En tant qu'**atelier**, je veux **gérer la liste des ateliers** (CRUD). | Ajouter, voir, modifier et supprimer un atelier | 2 | S4–S5 | |
-| S3 | En tant qu'**atelier**, je veux **m'attribuer une demande**. | Choix d'un atelier dans la demande (relation 1-N) | 2 | S4–S5 | |
+| S2 | En tant qu'**admin**, je veux **gérer les comptes** (atelier, admin, client). | Liste, création avec profil, suppression ; réservé à l'admin | 2 | S4–S5 | Aya |
+| S3 | En tant que **client**, je veux **créer un compte et me connecter** pour retrouver mes demandes. | Inscription, connexion JWT, 3 profils (client, atelier, admin), chaque profil ne voit que ce qui le concerne | 3 | S4–S5 | Aya |
 | S4 | En tant que **client**, je veux **filtrer les demandes par statut**. | Liste déroulante de filtre sur la page liste | 1 | S5 | |
 | S5 | En tant qu'**équipe**, nous voulons des **tests unitaires** sur le service métier et le service Python. | Au moins 5 tests JUnit et 5 tests pytest qui passent | 3 | S3, S6 | |
 
@@ -55,7 +55,7 @@
 | :---: | :--- | :--- |
 | W1 | Paiement en ligne | Trop complexe, nécessite une API externe payante |
 | W2 | Messagerie client ↔ atelier | Hors périmètre de 7 séances |
-| W3 | Authentification avec rôles (client / atelier / admin) | Complexité de la sécurité trop élevée pour ce projet |
+| W3 | Plusieurs ateliers avec attribution des demandes | Un seul atelier dans cette version (simplifie le parcours) |
 | W4 | Application mobile native | Le web responsive suffit |
 | W5 | Géolocalisation des ateliers sur une carte | Bonus non prioritaire |
 

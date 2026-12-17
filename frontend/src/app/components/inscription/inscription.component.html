@@ -1,0 +1,46 @@
+<div class="auth-page">
+  <div class="auth-carte">
+    <h1>Créer un compte client</h1>
+    <p class="sous-titre">Déposez vos vêtements à réparer et suivez leur avancement.</p>
+
+    @if (erreur()) {
+      <div class="alerte">{{ erreur() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="sInscrire()" novalidate>
+      <label>
+        Nom complet
+        <input formControlName="nom" autocomplete="name" placeholder="Ex. Aya Fathalli" />
+        @if (invalide('nom')) {
+          <span class="erreur-champ">Le nom est obligatoire.</span>
+        }
+      </label>
+      <label>
+        Email
+        <input formControlName="email" type="email" autocomplete="email" placeholder="vous@example.com" />
+        @if (invalide('email')) {
+          <span class="erreur-champ">Email valide obligatoire.</span>
+        }
+      </label>
+      <label>
+        Mot de passe
+        <input formControlName="motDePasse" type="password" autocomplete="new-password" />
+        @if (invalide('motDePasse')) {
+          <span class="erreur-champ">6 caractères minimum.</span>
+        }
+      </label>
+      <label>
+        Confirmer le mot de passe
+        <input formControlName="confirmation" type="password" autocomplete="new-password" />
+        @if (form.hasError('differents') && form.controls.confirmation.touched) {
+          <span class="erreur-champ">Les mots de passe ne correspondent pas.</span>
+        }
+      </label>
+      <button type="submit" class="btn btn-principal btn-large" [disabled]="envoi()">
+        {{ envoi() ? 'Création…' : 'Créer mon compte' }}
+      </button>
+    </form>
+
+    <p class="lien-bas">Déjà inscrit ? <a routerLink="/connexion">Se connecter</a></p>
+  </div>
+</div>
