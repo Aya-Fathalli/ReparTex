@@ -1,10 +1,15 @@
 # =============================================================
-# ReparTex — docker-compose (Séance 2 : base de données)
-# Les services backend, frontend et IA seront ajoutés en S7.
-# Lancement : docker compose up -d
+# ReparTex — Orchestration complète (Séance 7)
+# Lancement :  docker compose up --build
+#
+#   Frontend  http://localhost:4200
+#   API       http://localhost:8080/api      (Swagger : /swagger-ui.html)
+#   Service   http://localhost:8000/docs
+#   Base      localhost:5432
 # =============================================================
 
 services:
+  # ---------- Base de données ----------
   db:
     image: postgres:16
     container_name: repartex-db
@@ -16,15 +21,57 @@ services:
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      # Données persistantes (conservées après docker compose down)
       - repartex_data:/var/lib/postgresql/data
-      # Script exécuté automatiquement au premier lancement
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+
+  # ---------- Service Python d'estimation ----------
+  ia-service:
+    build: ./ia-service
+    container_name: repartex-ia
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------- Backend Spring Boot ----------
+  backend:
+    build: ./backend
+    container_name: repartex-backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      IA_SERVICE_URL: http://ia-service:8000
+      CORS_ORIGINS: http://localhost:4200
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      ia-service:
+        condition: service_healthy
+
+  # ---------- Frontend Angular (Nginx) ----------
+  frontend:
+    build: ./frontend
+    container_name: repartex-frontend
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
 
 volumes:
   repartex_data:

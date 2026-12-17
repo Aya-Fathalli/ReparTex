@@ -3,11 +3,12 @@
 > Application web de gestion des demandes de réparation de vêtements.
 > Projet Fédérateur IRM 2A – Semestre 1
 
-![Statut](https://img.shields.io/badge/statut-en%20développement-orange)
+![Statut](https://img.shields.io/badge/statut-terminé-2f6f5e)
 ![Backend](https://img.shields.io/badge/backend-Spring%20Boot-6DB33F)
 ![Frontend](https://img.shields.io/badge/frontend-Angular-DD0031)
 ![BDD](https://img.shields.io/badge/BDD-PostgreSQL-336791)
 ![Docker](https://img.shields.io/badge/docker-compose-2496ED)
+[![CI](https://github.com/Aya-Fathalli/ReparTex/actions/workflows/ci.yml/badge.svg)](https://github.com/Aya-Fathalli/ReparTex/actions/workflows/ci.yml)
 
 ---
 
@@ -60,21 +61,25 @@ Application en **architecture 3 tiers**, avec un micro-service d'estimation :
 
 ```
 ReparTex/
-├── backend/            # API REST Spring Boot
-├── frontend/           # Interface Angular
-├── ia-service/         # Service Python d'estimation (FastAPI)
+├── .github/
+│   ├── workflows/ci.yml           # Tests automatiques à chaque push / PR
+│   └── pull_request_template.md   # Modèle de Pull Request
+├── backend/                       # API REST Spring Boot (+ Dockerfile)
+├── frontend/                      # Interface Angular (+ Dockerfile, nginx.conf)
+├── ia-service/                    # Service Python d'estimation (+ Dockerfile)
 ├── database/
-│   └── init.sql        # Création des tables et données de test
+│   └── init.sql                   # Création des tables et données de test
 ├── docs/
 │   ├── fiche_cadrage_projet.md
-│   └── matrice_moscow_backlog.md
-├── docker-compose.yml
+│   ├── matrice_moscow_backlog.md
+│   ├── modele_donnees.md
+│   ├── strategie_git.md
+│   └── captures/
+├── docker-compose.yml             # Lance les 4 services
 ├── .env.example
 ├── .gitignore
 └── README.md
 ```
-
-> La structure sera complétée au fil des séances.
 
 ---
 
@@ -108,11 +113,13 @@ Puis renseigner les valeurs dans `.env` (mot de passe de la base, etc.).
 
 > ⚠️ Le fichier `.env` ne doit **jamais** être commité : il est ignoré par `.gitignore`.
 
-**3. Lancer l'application**
+**3. Lancer l'application** (les 4 services : base, service IA, backend, frontend)
 
 ```bash
 docker compose up --build
 ```
+
+Le premier lancement prend quelques minutes (téléchargement et compilation). L'application est prête quand `repartex-backend` affiche `Started RepartexApplication`.
 
 **4. Accéder aux services**
 
@@ -158,25 +165,33 @@ Exemple d'estimation :
 
 ## 🧪 Tests
 
-```bash
-# Tests du backend (Spring Boot)
-cd backend
-./mvnw test
+| Composant | Outil | Tests |
+| :--- | :--- | :---: |
+| Backend — services métier | JUnit 5 + Mockito | 10 |
+| Backend — cycle de vie des statuts | JUnit 5 (paramétrés) | 12 |
+| Backend — contrôleur REST | Spring MockMvc | 9 |
+| Service d'estimation | pytest + TestClient | 14 |
+| **Total** | | **45** |
 
-# Tests du service d'estimation (Python)
+```bash
+# Backend (Spring Boot)
+cd backend
+./mvnw test          # Windows : mvnw.cmd test
+
+# Service d'estimation (Python)
 cd ia-service
-pytest
+pytest -v
 ```
+
+Les tests sont aussi lancés **automatiquement par GitHub Actions** à chaque push et à chaque Pull Request (onglet *Actions*).
 
 ---
 
 ## 📸 Captures d'écran
 
-> *Seront ajoutées à partir de la séance 5 (frontend).*
-
 | Liste des demandes | Formulaire de demande |
 | :---: | :---: |
-| _à venir_ | _à venir_ |
+| ![Liste des demandes](docs/captures/capture_liste.png) | ![Formulaire](docs/captures/capture_formulaire.png) |
 
 ---
 
@@ -185,14 +200,14 @@ pytest
 | Séance | Livrable | Statut |
 | :---: | :--- | :---: |
 | S1 | Cadrage, backlog MoSCoW, dépôt GitHub | ✅ |
-| S2 | Modélisation BDD + Docker PostgreSQL | ⏳ |
-| S3 | Service Python d'estimation + tests | ⏳ |
-| S4 | API REST CRUD (Spring Boot) | ⏳ |
-| S5 | Interface Angular | ⏳ |
-| S6 | Tests, branches, Pull Requests | ⏳ |
-| S7 | Conteneurisation complète + soutenance | ⏳ |
+| S2 | Modélisation BDD + Docker PostgreSQL | ✅ |
+| S3 | Service Python d'estimation + tests | ✅ |
+| S4 | API REST CRUD (Spring Boot) | ✅ |
+| S5 | Interface Angular | ✅ |
+| S6 | Tests, branches, Pull Requests | ✅ |
+| S7 | Conteneurisation complète + soutenance | ✅ |
 
-📄 Détails : [Fiche de cadrage](docs/fiche_cadrage_projet.md) · [Backlog MoSCoW](docs/matrice_moscow_backlog.md)
+📄 Détails : [Fiche de cadrage](docs/fiche_cadrage_projet.md) · [Backlog MoSCoW](docs/matrice_moscow_backlog.md) · [Modèle de données](docs/modele_donnees.md) · [Stratégie Git](docs/strategie_git.md)
 
 ---
 
