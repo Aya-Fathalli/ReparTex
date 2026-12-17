@@ -1,0 +1,35 @@
+# ===== Secrets =====
+.env
+*.env.local
+
+# ===== Java / Spring Boot =====
+target/
+*.class
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+
+# ===== Node / Angular =====
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# ===== Python =====
+__pycache__/
+*.pyc
+venv/
+.venv/
+.pytest_cache/
+
+# ===== IDE =====
+.idea/
+.vscode/
+*.iml
+
+# ===== Système =====
+.DS_Store
+Thumbs.db
+
+# ===== Logs =====
+*.log
