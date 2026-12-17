@@ -1,0 +1,67 @@
+# =============================================================
+# ReparTex — Intégration continue (GitHub Actions)
+# Lance automatiquement tous les tests à chaque push et à
+# chaque Pull Request. Résultat visible dans l'onglet "Actions"
+# et directement sur chaque Pull Request (✅ ou ❌).
+# =============================================================
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (Spring Boot)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Tests JUnit
+        run: mvn -B test
+
+  ia-service:
+    name: Service d'estimation (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ia-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ia-service/requirements.txt
+      - name: Installation des dépendances
+        run: pip install -r requirements.txt
+      - name: Tests pytest
+        run: pytest -v
+
+  frontend:
+    name: Frontend (Angular)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Installation des dépendances
+        run: npm install --no-audit --no-fund
+      - name: Compilation de production
+        run: npm run build
