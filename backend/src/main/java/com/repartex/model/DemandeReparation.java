@@ -1,5 +1,6 @@
 package com.repartex.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
@@ -48,10 +49,11 @@ public class DemandeReparation {
     @Column(name = "date_depot", nullable = false, updatable = false)
     private LocalDateTime dateDepot;
 
-    // Plusieurs demandes peuvent être confiées au même atelier (optionnel)
-    @ManyToOne
-    @JoinColumn(name = "atelier_id")
-    private Atelier atelier;
+    /** Client propriétaire de la demande (null si créée par l'admin pour un client sans compte). */
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "client_id")
+    private Utilisateur client;
 
     @PrePersist
     void avantCreation() {
@@ -61,6 +63,16 @@ public class DemandeReparation {
         if (statut == null) {
             statut = Statut.DEPOSEE;
         }
+    }
+
+    /** Identifiant du client, exposé dans le JSON sans charger tout l'utilisateur. */
+    public Long getClientId() {
+        return client == null ? null : client.getId();
+    }
+
+    /** Vrai si cette demande appartient à l'utilisateur donné. */
+    public boolean appartientA(Long utilisateurId) {
+        return client != null && client.getId() != null && client.getId().equals(utilisateurId);
     }
 
     public Long getId() { return id; }
@@ -96,6 +108,6 @@ public class DemandeReparation {
     public LocalDateTime getDateDepot() { return dateDepot; }
     public void setDateDepot(LocalDateTime dateDepot) { this.dateDepot = dateDepot; }
 
-    public Atelier getAtelier() { return atelier; }
-    public void setAtelier(Atelier atelier) { this.atelier = atelier; }
+    public Utilisateur getClient() { return client; }
+    public void setClient(Utilisateur client) { this.client = client; }
 }

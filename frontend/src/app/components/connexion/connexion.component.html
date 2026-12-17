@@ -1,0 +1,33 @@
+<div class="auth-page">
+  <div class="auth-carte">
+    <h1>Connexion</h1>
+    <p class="sous-titre">Accédez à vos demandes de réparation.</p>
+
+    @if (erreur()) {
+      <div class="alerte">{{ erreur() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="seConnecter()" novalidate>
+      <label>
+        Email
+        <input formControlName="email" type="email" autocomplete="email" placeholder="vous@example.com" />
+      </label>
+      <label>
+        Mot de passe
+        <input formControlName="motDePasse" type="password" autocomplete="current-password" />
+      </label>
+      <button type="submit" class="btn btn-principal btn-large" [disabled]="envoi()">
+        {{ envoi() ? 'Connexion…' : 'Se connecter' }}
+      </button>
+    </form>
+
+    <p class="lien-bas">Pas encore de compte ? <a routerLink="/inscription">Créer un compte client</a></p>
+
+    <div class="demo">
+      <span>Comptes de démonstration :</span>
+      @for (c of comptesDemo; track c.email) {
+        <button type="button" class="btn btn-petit" (click)="remplir(c)">{{ c.libelle }}</button>
+      }
+    </div>
+  </div>
+</div>

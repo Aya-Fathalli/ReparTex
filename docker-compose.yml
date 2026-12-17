@@ -54,6 +54,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       IA_SERVICE_URL: http://ia-service:8000
+      JWT_SECRET: ${JWT_SECRET:-}
       CORS_ORIGINS: http://localhost:4200
     ports:
       - "8080:8080"

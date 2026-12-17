@@ -1,9 +1,11 @@
 <section class="entete">
   <div>
-    <h1>Demandes de réparation</h1>
-    <p class="sous-titre">Suivez chaque vêtement, du dépôt à la réparation.</p>
+    <h1>{{ titre() }}</h1>
+    <p class="sous-titre">{{ sousTitre() }}</p>
   </div>
-  <a routerLink="/demandes/nouvelle" class="btn btn-principal">+ Nouvelle demande</a>
+  @if (!estAtelier()) {
+    <a routerLink="/demandes/nouvelle" class="btn btn-principal">+ Nouvelle demande</a>
+  }
 </section>
 
 <!-- Statistiques -->
@@ -18,13 +20,19 @@
       <span class="stat-label"><span class="pastille" [class]="'pastille ' + s"></span>{{ statuts[s] }}</span>
     </div>
   }
+  @if (!estClient()) {
+    <div class="stat stat-accent">
+      <span class="stat-valeur">{{ totalTermine() | number: '1.0-1' }} <small>DT</small></span>
+      <span class="stat-label">Réparations terminées</span>
+    </div>
+  }
 </section>
 
 <!-- Filtres -->
 <section class="filtres">
   <input
     type="search"
-    placeholder="Rechercher un client ou un vêtement…"
+    [placeholder]="estClient() ? 'Rechercher un vêtement…' : 'Rechercher un client ou un vêtement…'"
     [ngModel]="recherche()"
     (ngModelChange)="recherche.set($event)"
   />
@@ -43,18 +51,26 @@
 @if (chargement()) {
   <p class="vide">Chargement…</p>
 } @else if (demandesAffichees().length === 0) {
-  <p class="vide">Aucune demande à afficher.</p>
+  <div class="vide">
+    @if (estClient() && demandes().length === 0 && !filtreStatut) {
+      <p>Vous n'avez encore déposé aucune demande.</p>
+      <a routerLink="/demandes/nouvelle" class="btn btn-principal">Déposer ma première demande</a>
+    } @else {
+      <p>Aucune demande à afficher.</p>
+    }
+  </div>
 } @else {
   <div class="tableau-conteneur">
     <table>
       <thead>
         <tr>
-          <th>Client</th>
+          @if (!estClient()) {
+            <th>Client</th>
+          }
           <th>Vêtement</th>
           <th>Dégât</th>
           <th>Estimation</th>
           <th>Difficulté</th>
-          <th>Atelier</th>
           <th>Statut</th>
           <th class="actions">Actions</th>
         </tr>
@@ -62,15 +78,20 @@
       <tbody>
         @for (d of demandesAffichees(); track d.id) {
           <tr>
+            @if (!estClient()) {
+              <td>
+                <strong>{{ d.nomClient }}</strong>
+                <small>{{ d.emailClient }}</small>
+              </td>
+            }
             <td>
-              <strong>{{ d.nomClient }}</strong>
-              <small>{{ d.dateDepot | date: 'dd/MM/yyyy' }}</small>
+              {{ vetements[d.typeVetement] }}
+              <small>Déposée le {{ d.dateDepot | date: 'dd/MM/yyyy' }}</small>
             </td>
-            <td>{{ vetements[d.typeVetement] }}</td>
             <td>
               {{ degats[d.typeDegat] }}
               @if (d.description) {
-                <small title="{{ d.description }}">{{ d.description }}</small>
+                <small [title]="d.description">{{ d.description }}</small>
               }
             </td>
             <td>
@@ -82,15 +103,26 @@
               }
             </td>
             <td class="difficulte" [title]="(d.scoreDifficulte ?? '?') + '/5'">{{ difficulte(d.scoreDifficulte) }}</td>
-            <td>{{ d.atelier?.nom ?? 'Non attribuée' }}</td>
             <td><span class="badge" [class]="'badge ' + d.statut">{{ statuts[d.statut] }}</span></td>
             <td class="actions">
               <div class="actions-boutons">
-              @for (s of suivants(d.statut); track s) {
-                <button class="btn btn-petit" (click)="changerStatut(d, s)">→ {{ statuts[s] }}</button>
-              }
-              <a [routerLink]="['/demandes', d.id, 'modifier']" class="btn btn-petit btn-secondaire">Modifier</a>
-              <button class="btn btn-petit btn-danger" (click)="supprimer(d)">Supprimer</button>
+                @for (s of actionsStatut(d); track s) {
+                  <button
+                    class="btn btn-petit"
+                    [class.btn-avancer]="s !== 'ANNULEE'"
+                    [class.btn-danger]="s === 'ANNULEE'"
+                    (click)="changerStatut(d, s)"
+                  >
+                    {{ libelleAction(s) }}
+                  </button>
+                }
+                @if (peutModifier(d)) {
+                  <a [routerLink]="['/demandes', d.id, 'modifier']" class="btn btn-petit btn-secondaire">Modifier</a>
+                  <button class="btn btn-petit btn-danger" (click)="supprimer(d)">Supprimer</button>
+                }
+                @if (actionsStatut(d).length === 0 && !peutModifier(d)) {
+                  <span class="muet">—</span>
+                }
               </div>
             </td>
           </tr>

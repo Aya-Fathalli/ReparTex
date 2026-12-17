@@ -1,0 +1,9 @@
+package com.repartex.exception;
+
+/** Levée quand un compte existe déjà avec cet email (renvoie 409). */
+public class EmailDejaUtiliseException extends RuntimeException {
+
+    public EmailDejaUtiliseException(String email) {
+        super("Un compte existe déjà avec l'email " + email);
+    }
+}

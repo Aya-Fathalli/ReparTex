@@ -116,8 +116,9 @@ Ainsi, il devient impossible de pousser directement sur `main` par erreur.
 
 | Composant | Outil | Nombre de tests | Commande |
 | :--- | :--- | :---: | :--- |
-| Backend — logique métier | JUnit 5 + Mockito | 10 | `mvnw test` |
+| Backend — demandes et droits par profil | JUnit 5 + Mockito | 15 | `mvnw test` |
+| Backend — connexion, inscription, comptes, JWT | JUnit 5 + Mockito | 11 | `mvnw test` |
 | Backend — cycle de vie des statuts | JUnit 5 (tests paramétrés) | 12 | `mvnw test` |
-| Backend — contrôleur REST | Spring MockMvc | 9 | `mvnw test` |
+| Backend — contrôleurs REST et sécurité | Spring MockMvc | 16 | `mvnw test` |
 | Service d'estimation | pytest + TestClient | 14 | `pytest -v` |
-| **Total** | | **45** | |
+| **Total** | | **68** | |

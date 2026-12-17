@@ -1,0 +1,80 @@
+.auth-page {
+  display: flex;
+  justify-content: center;
+  padding-top: 2rem;
+}
+
+.auth-carte {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 2rem;
+}
+
+.sous-titre {
+  color: var(--texte-doux);
+  margin: 0.25rem 0 1.5rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input {
+  font-weight: 400;
+}
+
+.erreur-champ {
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.btn-large {
+  width: 100%;
+  padding: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.lien-bas {
+  text-align: center;
+  color: var(--texte-doux);
+  margin: 1.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+.lien-bas a {
+  color: var(--principal);
+  font-weight: 600;
+}
+
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--bordure);
+  font-size: 0.82rem;
+  color: var(--texte-doux);
+}
+
+.demo > span {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 0.15rem;
+}
