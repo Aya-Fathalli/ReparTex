@@ -1,0 +1,87 @@
+<a routerLink="/" class="retour">← Retour à la liste</a>
+
+<div class="carte">
+  <h1>{{ modeEdition ? 'Modifier la demande' : 'Nouvelle demande de réparation' }}</h1>
+  <p class="sous-titre">
+    Le prix, le délai et la difficulté sont estimés automatiquement à l'enregistrement.
+  </p>
+
+  @if (erreur()) {
+    <div class="alerte">{{ erreur() }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+    <div class="ligne">
+      <label>
+        Nom du client *
+        <input formControlName="nomClient" placeholder="Ex. Sarra Ben Ali" />
+        @if (invalide('nomClient')) {
+          <span class="erreur-champ">Le nom est obligatoire.</span>
+        }
+      </label>
+
+      <label>
+        Email *
+        <input formControlName="emailClient" type="email" placeholder="client@example.com" />
+        @if (invalide('emailClient')) {
+          <span class="erreur-champ">Email valide obligatoire.</span>
+        }
+      </label>
+    </div>
+
+    <div class="ligne">
+      <label>
+        Type de vêtement *
+        <select formControlName="typeVetement">
+          <option value="" disabled>Choisir…</option>
+          @for (v of listeVetements; track v[0]) {
+            <option [value]="v[0]">{{ v[1] }}</option>
+          }
+        </select>
+        @if (invalide('typeVetement')) {
+          <span class="erreur-champ">Choisissez un vêtement.</span>
+        }
+      </label>
+
+      <label>
+        Type de dégât *
+        <select formControlName="typeDegat">
+          <option value="" disabled>Choisir…</option>
+          @for (d of listeDegats; track d[0]) {
+            <option [value]="d[0]">{{ d[1] }}</option>
+          }
+        </select>
+        @if (invalide('typeDegat')) {
+          <span class="erreur-champ">Choisissez un dégât.</span>
+        }
+      </label>
+    </div>
+
+    <label>
+      Description
+      <textarea
+        formControlName="description"
+        rows="3"
+        placeholder="Ex. jean épais, fermeture cassée, urgent"
+      ></textarea>
+      <span class="aide">Les mots « cuir », « soie », « laine », « doublure », « urgent »… ajustent l'estimation.</span>
+    </label>
+
+    <label>
+      Atelier
+      <select formControlName="atelierId">
+        <option [ngValue]="null">Non attribuée</option>
+        @for (a of ateliers(); track a.id) {
+          <option [ngValue]="a.id">{{ a.nom }} — {{ a.ville }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="boutons">
+      <a routerLink="/" class="btn btn-secondaire">Annuler</a>
+      <button type="submit" class="btn btn-principal" [disabled]="envoi()">
+        {{ envoi() ? 'Enregistrement…' : modeEdition ? 'Enregistrer les modifications' : 'Créer la demande' }}
+      </button>
+    </div>
+  </form>
+</div>

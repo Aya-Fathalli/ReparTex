@@ -1,0 +1,101 @@
+<section class="entete">
+  <div>
+    <h1>Demandes de réparation</h1>
+    <p class="sous-titre">Suivez chaque vêtement, du dépôt à la réparation.</p>
+  </div>
+  <a routerLink="/demandes/nouvelle" class="btn btn-principal">+ Nouvelle demande</a>
+</section>
+
+<!-- Statistiques -->
+<section class="stats">
+  <div class="stat">
+    <span class="stat-valeur">{{ demandes().length }}</span>
+    <span class="stat-label">Total</span>
+  </div>
+  @for (s of listeStatuts; track s) {
+    <div class="stat">
+      <span class="stat-valeur">{{ stats()[s] ?? 0 }}</span>
+      <span class="stat-label"><span class="pastille" [class]="'pastille ' + s"></span>{{ statuts[s] }}</span>
+    </div>
+  }
+</section>
+
+<!-- Filtres -->
+<section class="filtres">
+  <input
+    type="search"
+    placeholder="Rechercher un client ou un vêtement…"
+    [ngModel]="recherche()"
+    (ngModelChange)="recherche.set($event)"
+  />
+  <select [(ngModel)]="filtreStatut" (ngModelChange)="charger()">
+    <option value="">Tous les statuts</option>
+    @for (s of listeStatuts; track s) {
+      <option [value]="s">{{ statuts[s] }}</option>
+    }
+  </select>
+</section>
+
+@if (erreur()) {
+  <div class="alerte">{{ erreur() }}</div>
+}
+
+@if (chargement()) {
+  <p class="vide">Chargement…</p>
+} @else if (demandesAffichees().length === 0) {
+  <p class="vide">Aucune demande à afficher.</p>
+} @else {
+  <div class="tableau-conteneur">
+    <table>
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Vêtement</th>
+          <th>Dégât</th>
+          <th>Estimation</th>
+          <th>Difficulté</th>
+          <th>Atelier</th>
+          <th>Statut</th>
+          <th class="actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of demandesAffichees(); track d.id) {
+          <tr>
+            <td>
+              <strong>{{ d.nomClient }}</strong>
+              <small>{{ d.dateDepot | date: 'dd/MM/yyyy' }}</small>
+            </td>
+            <td>{{ vetements[d.typeVetement] }}</td>
+            <td>
+              {{ degats[d.typeDegat] }}
+              @if (d.description) {
+                <small title="{{ d.description }}">{{ d.description }}</small>
+              }
+            </td>
+            <td>
+              @if (d.prixEstime != null) {
+                <strong>{{ d.prixEstime | number: '1.1-2' }} DT</strong>
+                <small>{{ d.delaiEstimeJours }} jour(s)</small>
+              } @else {
+                <span class="muet">—</span>
+              }
+            </td>
+            <td class="difficulte" [title]="(d.scoreDifficulte ?? '?') + '/5'">{{ difficulte(d.scoreDifficulte) }}</td>
+            <td>{{ d.atelier?.nom ?? 'Non attribuée' }}</td>
+            <td><span class="badge" [class]="'badge ' + d.statut">{{ statuts[d.statut] }}</span></td>
+            <td class="actions">
+              <div class="actions-boutons">
+              @for (s of suivants(d.statut); track s) {
+                <button class="btn btn-petit" (click)="changerStatut(d, s)">→ {{ statuts[s] }}</button>
+              }
+              <a [routerLink]="['/demandes', d.id, 'modifier']" class="btn btn-petit btn-secondaire">Modifier</a>
+              <button class="btn btn-petit btn-danger" (click)="supprimer(d)">Supprimer</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

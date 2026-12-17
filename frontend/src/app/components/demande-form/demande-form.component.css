@@ -1,0 +1,74 @@
+.retour {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--texte-doux);
+  text-decoration: none;
+}
+
+.retour:hover {
+  color: var(--principal);
+}
+
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 2rem;
+  max-width: 720px;
+}
+
+.sous-titre {
+  color: var(--texte-doux);
+  margin: 0.25rem 0 1.5rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 600px) {
+  .ligne {
+    grid-template-columns: 1fr;
+  }
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input,
+select,
+textarea {
+  font-weight: 400;
+}
+
+.erreur-champ {
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.aide {
+  color: var(--texte-doux);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.boutons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
